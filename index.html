@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Do you love me?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fff0f5; /* default color (no image) */
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+
+    /* overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 240, 245, 0.45);
+      z-index: 0;
+    }
+
+    #main {
+      position: relative;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #question-screen, #yes-screen {
+      position: relative;
+      z-index: 1;
+    }
+
+    #question-text {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #c0336e;
+      margin-bottom: 2.5rem;
+      line-height: 1.3;
+    }
+
+    #btn-row {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #yes-btn {
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: #ffe0ec;
+      color: #c0336e;
+      border: 2px solid #f48fb1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: font-size 0.3s, padding 0.3s;
+    }
+
+    #yes-btn:hover { background: #ffc2d4; }
+
+    #no-btn {
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      background: #f5f5f5;
+      color: #888;
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    #hint {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-top: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    #yes-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    #big-heart { font-size: 4rem; }
+
+    #yes-screen h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #c0336e;
+    }
+
+    #yes-screen p {
+      font-size: 1.1rem;
+      color: #888;
+    }
+
+    #confetti-area {
+      font-size: 2rem;
+      letter-spacing: 8px;
+      margin-top: 0.5rem;
+    }
+
+    #reset-btn {
+      margin-top: 1rem;
+      padding: 10px 28px;
+      font-size: 0.95rem;
+      background: none;
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      color: #888;
+      cursor: pointer;
+    }
+
+    #reset-btn:hover { background: #f5f5f5; }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<audio id="audio1" src="audio1.mp3" loop></audio>
+
+<div id="main">
+  <div id="hearts-bg"></div>
+
+  <div id="question-screen">
+    <p id="question-text">Do you love me? 🥺</p>
+    <div id="btn-row">
+      <button id="yes-btn" onclick="handleYes()">Yes 💖</button>
+      <button id="no-btn" onclick="handleNo()">No 💔</button>
+    </div>
+    <p id="hint">Try clicking No... 👀</p>
+  </div>
+
+  <div id="yes-screen">
+    <div id="big-heart">💖</div>
+    <h2>Yay!! I love you too!!</h2>
+    <p>You just made my heart explode 💥</p>
+    <div id="confetti-area"></div>
+    <button id="reset-btn" onclick="resetGame()">Ask again</button>
+  </div>
+</div>
+
+<script>
+  let noCount = 0;
+  let hintShown = false;
+
+  function handleNo() {
+    noCount++;
+    const yesBtn = document.getElementById('yes-btn');
+    const noBtn  = document.getElementById('no-btn');
+    const hint   = document.getElementById('hint');
+
+    const newSize = Math.min(1.1 + noCount * 0.35, 5);
+    const newPad  = Math.min(14 + noCount * 8, 60);
+    yesBtn.style.fontSize = newSize + 'rem';
+    yesBtn.style.padding  = newPad + 'px ' + (newPad * 2.5) + 'px';
+
+    const noPad  = Math.max(14 - noCount * 3, 4);
+    const noSize = Math.max(1.1 - noCount * 0.1, 0.6);
+    noBtn.style.fontSize = noSize + 'rem';
+    noBtn.style.padding  = noPad + 'px ' + (noPad * 2.5) + 'px';
+
+    if (!hintShown) { hint.style.opacity = '1'; hintShown = true; }
+    if (noCount >= 4) { noBtn.style.opacity = '0.3'; noBtn.disabled = true; }
+
+    const messages = ['Really? 🥺', 'Are you sure? 😢', 'Please... 🙏', 'Last chance! 💔', 'Fine... 😭'];
+    document.getElementById('question-text').textContent =
+      messages[Math.min(noCount - 1, messages.length - 1)] + ' Do you love me? 🥺';
+  }
+
+  function handleYes() {
+    document.getElementById('question-screen').style.display = 'none';
+    const ys = document.getElementById('yes-screen');
+    ys.style.display = 'flex';
+
+    /* ✅ SHOW IMAGE ONLY AFTER YES */
+    document.body.style.backgroundImage = "url('image1.jpg')";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+    document.body.style.backgroundRepeat = "no-repeat";
+    document.body.style.backgroundAttachment = "fixed";
+
+    const audio = document.getElementById('audio1');
+    audio.currentTime = 0;
+    audio.play();
+
+    floatingHearts();
+    confettiBlast();
+    pulseHeart();
+  }
+
+  function pulseHeart() {
+    const h = document.getElementById('big-heart');
+    let s = true;
+    setInterval(() => {
+      h.style.transform  = s ? 'scale(1.2)' : 'scale(1)';
+      h.style.transition = 'transform 0.3s';
+      s = !s;
+    }, 500);
+  }
+
+  function confettiBlast() {
+    const emojis = ['💖','💕','💗','💓','✨','🌸','💝','🎉'];
+    const area = document.getElementById('confetti-area');
+    let count = 0;
+    const iv = setInterval(() => {
+      area.textContent = emojis.slice(0, (count % emojis.length) + 3).join(' ');
+      count++;
+      if (count > 12) clearInterval(iv);
+    }, 200);
+  }
+
+  function floatingHearts() {
+    const bg = document.getElementById('hearts-bg');
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.textContent = ['💖','💕','💗','💓','✨'][Math.floor(Math.random() * 5)];
+        h.style.cssText = `
+          position: absolute;
+          font-size: ${1 + Math.random() * 1.5}rem;
+          left: ${Math.random() * 100}%;
+          top: 110%;
+          animation: floatUp ${1.5 + Math.random()}s ease-out forwards;
+        `;
+        bg.appendChild(h);
+        setTimeout(() => h.remove(), 3000);
+      }, i * 120);
+    }
+  }
+
+  function resetGame() {
+    noCount = 0;
+    hintShown = false;
+
+    document.getElementById('yes-screen').style.display = 'none';
+    document.getElementById('question-screen').style.display = 'block';
+
+    /* ✅ REMOVE IMAGE AGAIN */
+    document.body.style.backgroundImage = "none";
+    document.body.style.backgroundColor = "#fff0f5";
+
+    const yesBtn = document.getElementById('yes-btn');
+    yesBtn.style.fontSize = '1.1rem';
+    yesBtn.style.padding  = '14px 40px';
+
+    const noBtn = document.getElementById('no-btn');
+    noBtn.style.fontSize = '1.1rem';
+    noBtn.style.padding  = '14px 40px';
+    noBtn.style.opacity  = '1';
+    noBtn.disabled = false;
+
+    document.getElementById('question-text').textContent = 'Do you love me? 🥺';
+    document.getElementById('hint').style.opacity = '0';
+
+    const audio = document.getElementById('audio1');
+    audio.pause();
+    audio.currentTime = 0;
+  }
+</script>
+
+</body>
+</html>
